@@ -258,6 +258,26 @@ export function drawToasts(ctx, game) {
   }
 }
 
+/** The ribbon that opens each day with what happened overnight. */
+export function drawMorningNote(ctx, game) {
+  const note = game.morningNote;
+  if (!note) return;
+  ctx.save();
+  ctx.globalAlpha = Math.min(1, 7 - note.age);
+  ctx.font = `bold 16px "Trebuchet MS", sans-serif`;
+  const w = ctx.measureText(note.text).width + 64;
+  const x = GARDEN_W / 2 - w / 2;
+  roundRect(ctx, x, 82, w, 34, 17);
+  ctx.fillStyle = 'rgba(47, 92, 40, 0.92)';
+  ctx.fill();
+  ctx.strokeStyle = '#f3d77e';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  drawWeather(ctx, 'sun', x + 22, 99, 18);
+  text(ctx, note.text, x + 40, 105, { size: 16, colour: '#fffbe8' });
+  ctx.restore();
+}
+
 export function drawHud(ctx, game) {
   drawSideBoard(ctx);
   drawStatus(ctx, game);

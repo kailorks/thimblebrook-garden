@@ -4,7 +4,7 @@ import { stageOf } from '../logic/crops.js';
 import { circle, ellipse, roundRect } from './canvas-kit.js';
 import { drawProduce, leaf } from './icons.js';
 
-const PLANT_SCALE = 1.38;
+const PLANT_SCALE = 1.7;
 
 function stem(ctx, x, y, height, colour = '#4c8f34', width = 2.4, bend = 0) {
   ctx.strokeStyle = colour;
@@ -225,6 +225,7 @@ export function drawPlant(ctx, plant, x, y, t) {
   ctx.translate(x, y);
   ctx.scale(PLANT_SCALE, PLANT_SCALE);
   ctx.translate(-x, -y);
+  if (stage >= 2) ellipse(ctx, x + 3, y + 1, 11 + stage * 2, 3.5, 'rgba(25, 14, 4, 0.28)');
   if (stage === -1) wilted(ctx, x, y);
   else if (stage === 0) seedMound(ctx, x, y);
   else if (stage === 1) sprout(ctx, x, y);

@@ -3,12 +3,12 @@
 import { CROPS, inSeason, stageOf } from './crops.js';
 import { WEATHER } from './calendar.js';
 
-export const TILE = 48;
+export const TILE = 60;
 export const BED_COLS = 4;
 export const BED_ROWS = 3;
 export const BEDS = [
-  { x: 112, y: 176 }, { x: 384, y: 176 }, { x: 656, y: 176 },
-  { x: 112, y: 388 }, { x: 384, y: 388 }, { x: 656, y: 388 },
+  { x: 60, y: 162 }, { x: 360, y: 162 }, { x: 660, y: 162 },
+  { x: 60, y: 396 }, { x: 360, y: 396 }, { x: 660, y: 396 },
 ];
 export const DAMP = 25;
 const WILT_AFTER = 3;

@@ -1,7 +1,10 @@
 // Set-piece moments of a season, built from the game's own rules, for the screenshots
 // (?shot=summer|spring|autumn|night): the same state play reaches, laid out at one instant.
 import { makeGame } from './logic/game.js';
-import { sowTile, tillTile } from './logic/garden.js';
+import { passNight, sowTile, tillTile } from './logic/garden.js';
+import { CROPS } from './logic/crops.js';
+import { addHarvest } from './logic/inventory.js';
+import { morningLine } from './controls.js';
 import { DAYS_PER_SEASON } from './logic/calendar.js';
 import { burst, stepParticles } from './render/particles.js';
 import { spoutOf } from './render/draw-frame.js';
@@ -63,9 +66,9 @@ function summer() {
     [['pea', 2.5, rich], ['pea', 4.2, rich], ['pea', 3.7, rich], ['pea', 1.4, rich]],
   ]);
   fillBed(game, 4, [
-    [['tomato', 0.2, { moisture: 86 }], ['tomato', 1.4, { moisture: 80 }], ['tomato', 0.6, { moisture: 8, thirsty: 1 }], 'tilled'],
-    [['pea', 1.6, { moisture: 88 }], ['pea', 0.4, { moisture: 14, thirsty: 1 }], ['pea', 1.2, { moisture: 12, thirsty: 1 }], 'tilled'],
-    [['sunflower', 0.3, { moisture: 78 }], ['sunflower', 1.5, { moisture: 20 }], 'tilled', 'tilled'],
+    [['strawberry', 4.1, { moisture: 82 }], ['strawberry', 5.4, { moisture: 76 }], ['strawberry', 3.6, { moisture: 10, thirsty: 1 }], ['strawberry', 0.3, { moisture: 40 }]],
+    [['pea', 3.4, { moisture: 88 }], ['pea', 2.2, { moisture: 14, thirsty: 1 }], ['pea', 3.1, { moisture: 62 }], 'tilled'],
+    [['tomato', 4.3, { moisture: 78 }], ['tomato', 2.4, { moisture: 20, thirsty: 1 }], ['tomato', 0.4, { moisture: 70 }], 'tilled'],
   ]);
   fillBed(game, 5, [
     [['strawberry', 2.6, damp], ['strawberry', 3.1, damp], ['strawberry', 2.2, { moisture: 6, thirsty: 2 }], ['tomato', 2.1, { moisture: 0, thirsty: 3, wilted: true }]],
@@ -87,7 +90,7 @@ function summer() {
   game.seedChoice = 'tomato';
   game.mode = 'play';
   const target = tileOf(game, 4, 0, 1);
-  Object.assign(game.gardener, { x: 345, y: 492, faceX: 1, faceY: -0.2, pour: 0.5 });
+  Object.assign(game.gardener, { x: 326, y: 530, faceX: 1, faceY: -0.2, pour: 0.5 });
   return { game, effects: [{ kind: 'water', ...tileCentre(target) }], toast: ['Watered · soil 88%', tileCentre(target)], age: 0.16 };
 }
 
@@ -136,7 +139,7 @@ function spring() {
   game.tool = 'hoe';
   game.mode = 'play';
   const target = tileOf(game, 4, 2, 0);
-  Object.assign(game.gardener, { x: 470, y: 372, faceX: 0.3, faceY: 1, swing: 0.2 });
+  Object.assign(game.gardener, { x: 470, y: 386, faceX: 0.3, faceY: 1, swing: 0.2 });
   tillTile(target);
   game.hover = tileOf(game, 0, 1, 0);
   return { game, effects: [{ kind: 'dirt', ...tileCentre(target) }], toast: ['Tilled', tileCentre(target)], age: 0.12 };
@@ -193,7 +196,7 @@ function autumn() {
   game.tool = 'basket';
   game.seedChoice = 'beet';
   game.mode = 'play';
-  Object.assign(game.gardener, { x: 210, y: 372, faceX: -0.2, faceY: 1, swing: 0.25 });
+  Object.assign(game.gardener, { x: 196, y: 386, faceX: -0.2, faceY: 1, swing: 0.25 });
   return { game, effects: [{ kind: 'sparkle', crop: 'pumpkin', ...tileCentre(picked) }], toast: ['+1 Pumpkin ★★★', tileCentre(picked)], age: 0.22 };
 }
 
@@ -206,7 +209,27 @@ function night() {
   return { game, effects: [], toast: null, age: 0 };
 }
 
-export const SCENES = { summer, spring, autumn, night };
+/** The cover's garden the next morning: rain overnight, every plant a night further on. */
+function rainyMorning() {
+  const built = summer();
+  const { game } = built;
+  const report = passNight(game.garden, 'sun', 'rain', 'summer');
+  game.day += 1;
+  game.forecast[game.day] = 'rain';
+  game.forecast[game.day + 1] = 'cloud';
+  game.minutes = 6 * 60 + 50;
+  game.energy = 100;
+  game.inv.can.level = 20;
+  game.tool = 'basket';
+  game.morningNote = { text: morningLine({ ...report, rain: true }), age: 1 };
+  const picked = tileOf(game, 0, 1, 0);
+  picked.plant.progress = CROPS.tomato.days - CROPS.tomato.regrow;
+  addHarvest(game.inv, 'tomato', 3);
+  Object.assign(game.gardener, { x: 186, y: 372, faceX: 0.2, faceY: -1, swing: 0.2 });
+  return { game, effects: [{ kind: 'sparkle', crop: 'tomato', ...tileCentre(picked) }], toast: ['+1 Tomato ★★★', tileCentre(picked)], age: 0.2 };
+}
+
+export const SCENES = { summer, spring, autumn, night, morning: rainyMorning };
 
 /** Builds a scene: its game, and the particles in flight at the captured instant. */
 export function buildScene(name, particles) {

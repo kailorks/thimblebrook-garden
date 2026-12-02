@@ -12,7 +12,7 @@ export function drawGardener(ctx, g, tool, game, t) {
   const y = g.y;
   ctx.save();
   ctx.translate(x, y);
-  ctx.scale(1.3, 1.3);
+  ctx.scale(1.55, 1.55);
   ctx.translate(-x, -y);
   ellipse(ctx, x, y + 2, 17, 6, 'rgba(30, 20, 8, 0.3)');
   // Legs and boots.
@@ -59,6 +59,31 @@ export function drawGardener(ctx, g, tool, game, t) {
   ctx.restore();
 }
 
+/** The arc of water falling from the can's rose while it pours (in the can's own frame). */
+function drawStream(ctx, tilt, pour) {
+  const u = 30 / 32;
+  const tipX = 6 + (20 * Math.cos(tilt) + 10 * Math.sin(tilt)) * u;
+  const tipY = (20 * Math.sin(tilt) - 10 * Math.cos(tilt)) * u;
+  ctx.save();
+  ctx.lineCap = 'round';
+  for (const [spread, width, alpha] of [[0, 3.2, 0.85], [-4, 1.6, 0.6], [4, 1.6, 0.6]]) {
+    ctx.strokeStyle = `rgba(120, 190, 245, ${alpha})`;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    ctx.moveTo(tipX, tipY);
+    ctx.quadraticCurveTo(tipX + 10 + spread, tipY + 2, tipX + 12 + spread * 2, tipY + 26);
+    ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(220, 240, 255, 0.9)';
+  for (let i = 0; i < 5; i += 1) {
+    const k = (i / 5 + pour * 2) % 1;
+    ctx.beginPath();
+    ctx.arc(tipX + 4 + k * 9, tipY + 2 + k * k * 24, 1.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
 function drawHeld(ctx, g, tool, game, x, by, side) {
   const hx = x + side * 16;
   const hy = by - 6;
@@ -76,6 +101,7 @@ function drawHeld(ctx, g, tool, game, x, by, side) {
     ctx.translate(hx, hy + 4);
     ctx.scale(side, 1);
     drawCan(ctx, 6, 0, 30, Math.abs(tilt), game.inv.can.rose);
+    if (g.pour > 0) drawStream(ctx, Math.abs(tilt), g.pour);
     ctx.restore();
   } else {
     const swing = g.swing > 0 ? Math.sin((g.swing / 0.35) * Math.PI) * 0.9 : 0;

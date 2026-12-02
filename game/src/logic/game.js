@@ -12,7 +12,7 @@ export const DAY_END = 24 * 60;
 export const MAX_ENERGY = 100;
 export const LANDMARKS = {
   well: { x: 800, y: 104, radius: 44, label: 'Well · refill the can' },
-  cart: { x: 150, y: 596, radius: 66, label: 'Mossgate Market' },
+  cart: { x: 112, y: 650, radius: 66, label: 'Mossgate Market' },
   door: { x: 490, y: 124, radius: 36, label: 'Cottage · sleep' },
 };
 
@@ -21,7 +21,7 @@ export function makeGame(seed = 7) {
     seed, day: 0, minutes: DAY_START, energy: MAX_ENERGY,
     garden: makeGarden(), inv: makeInventory(), forecast: makeForecast(seed), gardener: makeGardener(),
     tool: 'hoe', seedChoice: 'radish', mode: 'title',
-    toasts: [], effects: [], sounds: [], report: null, hover: null,
+    toasts: [], morningNote: null, effects: [], sounds: [], report: null, hover: null,
     delivered: {}, ordersPaid: [], stats: { harvested: 0, earned: 0 }, earnedToday: 0, clock: 0,
   };
 }
@@ -109,8 +109,8 @@ export function clickWorld(game, x, y) {
   const centre = tileCentre(tile);
   if (inReach(g, centre)) useToolOn(game, tile);
   else {
-    const below = centre.y + 52;
-    g.target = { x: centre.x + (g.x < centre.x ? -34 : 34), y: below };
+    const below = centre.y + 64;
+    g.target = { x: centre.x + (g.x < centre.x ? -40 : 40), y: below };
     g.pending = { tile: tile.id };
   }
 }
@@ -144,6 +144,10 @@ export function startNight(game, late) {
 export function updateGame(game, dt, move) {
   game.clock += dt;
   for (const t of game.toasts) t.age += dt;
+  if (game.morningNote) {
+    game.morningNote.age += dt;
+    if (game.morningNote.age > 7) game.morningNote = null;
+  }
   game.toasts = game.toasts.filter((t) => t.age < 2.2);
   if (game.mode !== 'play') return;
   const g = game.gardener;
@@ -165,7 +169,7 @@ export function updateGame(game, dt, move) {
 /** The tile in front of the gardener, for the keyboard's Space action. */
 export function facingTile(game) {
   const g = game.gardener;
-  for (let reach = 30; reach <= 90; reach += 12) {
+  for (let reach = 30; reach <= 110; reach += 12) {
     const tile = tileAt(game.garden, g.x + g.faceX * reach, g.y - 12 + g.faceY * reach);
     if (tile) return tile;
   }

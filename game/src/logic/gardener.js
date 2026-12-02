@@ -1,11 +1,11 @@
 // The gardener: walks with WASD or the arrows, or walks to a clicked tile, and turns to face it.
 
-export const REACH = 118;
+export const REACH = 140;
 export const WALK_SPEED = 230;
-export const BOUNDS = { left: 24, right: 936, top: 150, bottom: 628 };
+export const BOUNDS = { left: 30, right: 930, top: 140, bottom: 640 };
 
 export function makeGardener() {
-  return { x: 490, y: 160, faceX: 0, faceY: 1, walkPhase: 0, moving: false, target: null, pending: null, pour: 0, swing: 0 };
+  return { x: 490, y: 150, faceX: 0, faceY: 1, walkPhase: 0, moving: false, target: null, pending: null, pour: 0, swing: 0 };
 }
 
 /** Moves the gardener one frame by keyboard direction, or toward a click target. */

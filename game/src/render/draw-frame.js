@@ -5,13 +5,15 @@ import { stageOf } from '../logic/crops.js';
 import { TILE, tileCentre } from '../logic/garden.js';
 import { inReach } from '../logic/gardener.js';
 import { demandCrop } from '../logic/market.js';
+import { LANDMARKS } from '../logic/game.js';
 import { GARDEN_W, H } from './canvas-kit.js';
 import { drawWorld, drawCart } from './paint-world.js';
 import { drawBedFrames, drawHover, drawSoil, drawThirst } from './paint-beds.js';
 import { drawPlant, drawRipeGlint } from './paint-crops.js';
 import { drawGardener } from './paint-gardener.js';
 import { drawParticles } from './particles.js';
-import { drawHud, drawTileTip, drawToasts } from './paint-hud.js';
+import { drawHud, drawMorningNote, drawTileTip, drawToasts } from './paint-hud.js';
+import { drawCritters } from './paint-critters.js';
 import { drawDaylight, drawMarket, drawNight, drawTitle } from './paint-overlays.js';
 
 function drawRain(ctx, t) {
@@ -31,10 +33,19 @@ function drawRain(ctx, t) {
   ctx.restore();
 }
 
+/** A soft darkening toward the garden's edges, so the beds in the middle read first. */
+function drawVignette(ctx) {
+  const glow = ctx.createRadialGradient(GARDEN_W / 2, H / 2, 260, GARDEN_W / 2, H / 2, 640);
+  glow.addColorStop(0, 'rgba(0, 0, 0, 0)');
+  glow.addColorStop(1, 'rgba(30, 22, 8, 0.28)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, GARDEN_W, H);
+}
+
 /** Where the can's spout is, for the water particles. */
 export function spoutOf(g) {
   const side = g.faceX >= 0 ? 1 : -1;
-  return { x: g.x + side * 40, y: g.y - 36 };
+  return { x: g.x + side * 50, y: g.y - 46 };
 }
 
 export function drawFrame(ctx, game, particles, t) {
@@ -50,7 +61,7 @@ export function drawFrame(ctx, game, particles, t) {
     if (tile.plant) layers.push({ y: tile.y + TILE - 8, draw: () => drawPlant(ctx, tile.plant, tile.x + TILE / 2, tile.y + TILE - 8, t) });
   }
   layers.push({ y: game.gardener.y, draw: () => drawGardener(ctx, game.gardener, game.tool, game, t) });
-  layers.push({ y: 626, draw: () => drawCart(ctx, t, demandCrop(game.day, game.seed)) });
+  layers.push({ y: LANDMARKS.cart.y + 30, draw: () => drawCart(ctx, t, demandCrop(game.day, game.seed)) });
   layers.sort((a, b) => a.y - b.y);
   for (const layer of layers) layer.draw();
 
@@ -58,11 +69,14 @@ export function drawFrame(ctx, game, particles, t) {
     if (tile.plant && stageOf(tile.plant) === 4) drawRipeGlint(ctx, tile.x + 10, tile.y + 8, t);
     drawThirst(ctx, tile, t);
   }
+  drawCritters(ctx, game.garden, game.minutes, t);
   drawParticles(ctx, particles);
   if (weatherOn(game.forecast, game.day) === 'rain' && game.mode !== 'night') drawRain(ctx, t);
   drawDaylight(ctx, game.minutes);
+  drawVignette(ctx);
   drawToasts(ctx, game);
   drawHud(ctx, game);
+  drawMorningNote(ctx, game);
   if (hover) drawTileTip(ctx, game, hover);
   if (game.mode === 'title') drawTitle(ctx, buttons);
   if (game.mode === 'market') drawMarket(ctx, game, buttons);

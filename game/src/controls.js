@@ -35,9 +35,19 @@ function cycleSeed(game, step) {
   game.tool = 'seeds';
 }
 
+/** The one-line summary of the night shown as the new day begins. */
+export function morningLine(report) {
+  const parts = [`Overnight: ${report.grew} grew`];
+  if (report.ripe) parts.push(`${report.ripe} ripe`);
+  if (report.thirsty) parts.push(`${report.thirsty} thirsty`);
+  if (report.rain) parts.push('rain watered every bed');
+  return parts.join(' · ');
+}
+
 function runAction(game, action, sounds) {
   const [kind, id, count] = action.split(':');
   if (kind === 'start' || kind === 'close' || kind === 'wake') {
+    if (kind === 'wake' && game.report) game.morningNote = { text: morningLine(game.report), age: 0 };
     game.mode = 'play';
     sounds.push('open');
   }

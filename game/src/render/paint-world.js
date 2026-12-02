@@ -53,11 +53,11 @@ function paintPaths(ctx) {
       ellipse(ctx, px, py, 1.8, 1.3, cellNoise(i, 4, 13) > 0.5 ? '#bfa57a' : '#e9d9b6');
     }
   };
-  gravel(36, 134, 888, 30);
-  gravel(36, 342, 888, 34);
-  gravel(36, 556, 888, 30);
-  gravel(322, 134, 46, 452);
-  gravel(594, 134, 46, 452);
+  gravel(30, 122, 900, 28);
+  gravel(30, 358, 900, 26);
+  gravel(30, 596, 900, 26);
+  gravel(314, 122, 32, 500);
+  gravel(614, 122, 32, 500);
 }
 
 function paintCottage(ctx) {
@@ -149,8 +149,8 @@ function paintWell(ctx) {
 }
 
 function paintPond(ctx) {
-  const x = 842;
-  const y = 628;
+  const x = 852;
+  const y = 670;
   ellipse(ctx, x, y + 4, 92, 46, '#6c8f4a');
   ellipse(ctx, x, y, 84, 40, '#4b9ac8');
   ellipse(ctx, x - 10, y - 8, 60, 22, '#69b3dc');
